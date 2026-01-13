@@ -1,0 +1,34 @@
+name: itag_mobile
+description: "A Flutter app for interacting with iTag BLE devices. Port of a Python CLI tool."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # iOS-style icons (default Flutter dependency)
+  cupertino_icons: ^1.0.8
+
+  # BLE support
+  flutter_blue_plus: ^1.31.15
+
+  # Runtime permissions (Android 12+ BLE requires this)
+  permission_handler: ^11.3.0
+
+  # Optional but helpful for state management
+  provider: ^6.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Recommended lint rules
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

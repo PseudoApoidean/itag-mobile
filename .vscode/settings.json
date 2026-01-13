@@ -1,0 +1,23 @@
+{
+    "workbench.colorCustomizations": {
+        "activityBar.activeBackground": "#91b5ac",
+        "activityBar.background": "#91b5ac",
+        "activityBar.foreground": "#15202b",
+        "activityBar.inactiveForeground": "#15202b99",
+        "activityBarBadge.background": "#8c6798",
+        "activityBarBadge.foreground": "#e7e7e7",
+        "commandCenter.border": "#15202b99",
+        "sash.hoverBorder": "#91b5ac",
+        "statusBar.background": "#73a195",
+        "statusBar.foreground": "#15202b",
+        "statusBarItem.hoverBackground": "#5a877b",
+        "statusBarItem.remoteBackground": "#73a195",
+        "statusBarItem.remoteForeground": "#15202b",
+        "titleBar.activeBackground": "#73a195",
+        "titleBar.activeForeground": "#15202b",
+        "titleBar.inactiveBackground": "#73a19599",
+        "titleBar.inactiveForeground": "#15202b99"
+    },
+    "peacock.color": "#73a195",
+    "cmake.sourceDirectory": "/home/apoidea/Projects/itag_mobile/linux"
+}
