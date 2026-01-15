@@ -1,14 +1,16 @@
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import '../models/itag_device.dart';
 
 class BleService {
   BleService._internal();
   static final BleService instance = BleService._internal();
 
-  // Public scan results stream
-  Stream<List<ScanResult>> get scanResults => FlutterBluePlus.scanResults;
-
-  // Public scanning state stream
-  Stream<bool> get isScanning => FlutterBluePlus.isScanning;
+  Stream<List<ItagDevice>> get scanResults =>
+      FlutterBluePlus.scanResults.map(
+        (results) => results
+            .map((r) => ItagDevice.fromScanResult(r))
+            .toList(),
+      );
 
   Future<void> startScan({Duration timeout = const Duration(seconds: 5)}) async {
     await FlutterBluePlus.startScan(timeout: timeout);

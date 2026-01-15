@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/ble_service.dart';
-
+import '../models/itag_device.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,8 +12,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool _isScanning = false;
 
-  // TODO: replace with real device model later
-  final List<String> _devices = [];
+  final List<ItagDevice> _devices = [];
 
   Future<void> _onScanPressed() async {
     setState(() {
@@ -26,14 +25,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // Listen for scan results
     BleService.instance.scanResults.listen((results) {
-      setState(() {
-        _devices
-          ..clear()
-          ..addAll(results.map((r) => r.device.name.isNotEmpty
-              ? r.device.name
-              : r.device.id.id));
+    setState(() {
+      _devices
+        ..clear()
+        ..addAll(results);
       });
     });
+
 
     // Stop scanning after timeout
     await Future.delayed(const Duration(seconds: 5));
@@ -44,11 +42,9 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _onDeviceTap(String deviceName) {
-    // TODO: navigate to DeviceScreen with the selected device
-    // Navigator.pushNamed(context, '/device', arguments: device);
+  void _onDeviceTap(ItagDevice device) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Tapped $deviceName (wire this up later)')),
+      SnackBar(content: Text('Tapped ${device.name}')),
     );
   }
 
@@ -90,16 +86,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     itemCount: _devices.length,
                     separatorBuilder: (_, __) => const Divider(height: 1),
                     itemBuilder: (context, index) {
-                      final name = _devices[index];
+                      final device = _devices[index];
                       return ListTile(
-                        title: Text(name),
+                        title: Text(device.name),
+                        subtitle: Text(device.id),
                         leading: const Icon(Icons.bluetooth),
                         trailing: const Icon(Icons.chevron_right),
-                        onTap: () => _onDeviceTap(name),
+                        onTap: () => _onDeviceTap(device),
                       );
                     },
                   ),
-          ),
+          )
         ],
       ),
     );
