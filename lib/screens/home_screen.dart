@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import '../services/ble_service.dart';
 import '../models/itag_device.dart';
+import '../screens/device_screen.dart';
+import '../services/ble_service.dart';
+
+// Debug only
+// import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -43,8 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onDeviceTap(ItagDevice device) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Tapped ${device.name}')),
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DeviceScreen(device: device),
+      ),
     );
   }
 
@@ -73,6 +80,28 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
+          // Debug button (safe to remove later) 
+          /* 
+          ElevatedButton( 
+            onPressed: () {
+              final fake = ItagDevice( 
+                id: "00:11:22:33:44:55", 
+                name: "Fake iTag", 
+                rssi: -60, 
+                device: BluetoothDevice.fromId("00:11:22:33:44:55"), 
+              ); 
+              
+              Navigator.push( 
+                context, 
+                MaterialPageRoute( 
+                  builder: (_) => DeviceScreen(device: fake), 
+                ), 
+              ); 
+            }, 
+            child: const Text("Open Fake Device (Debug)"), 
+          ), 
+          */
+          
           const Divider(height: 1),
           Expanded(
             child: _devices.isEmpty
