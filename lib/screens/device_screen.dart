@@ -72,12 +72,19 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(d.name, style: Theme.of(context).textTheme.headlineSmall),
+                      const Icon(Icons.bluetooth, size: 32, color: Colors.blueAccent),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          d.name,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                        ),
+                      ),
                       _statusChip(),
                     ],
                   ),
+
                   const SizedBox(height: 8),
                   Text(
                     "ID: ${d.id}",
@@ -127,6 +134,13 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
           // Placeholder for future actions
           if (_connected)
+            Padding(
+              padding: const EdgeInsets.only(top: 24, bottom: 8),
+              child: Text(
+                "Device Actions",
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
             Card(
               elevation: 1,
               shape: RoundedRectangleBorder(
