@@ -1,4 +1,6 @@
 {
+    "peacock.color": "#73a195",
+    "cmake.sourceDirectory": "/home/apoidea/Projects/itag_mobile/linux",
     "workbench.colorCustomizations": {
         "activityBar.activeBackground": "#91b5ac",
         "activityBar.background": "#91b5ac",
@@ -17,7 +19,5 @@
         "titleBar.activeForeground": "#15202b",
         "titleBar.inactiveBackground": "#73a19599",
         "titleBar.inactiveForeground": "#15202b99"
-    },
-    "peacock.color": "#73a195",
-    "cmake.sourceDirectory": "/home/apoidea/Projects/itag_mobile/linux"
+    }
 }

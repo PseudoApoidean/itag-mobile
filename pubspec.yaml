@@ -15,7 +15,10 @@ dependencies:
   cupertino_icons: ^1.0.8
 
   # BLE support
-  flutter_blue_plus: ^1.31.15
+  # flutter_blue_plus 1.36.x+ requires Android SDK 36 (preview only)
+  # We pin to 1.35.5 to stay on stable Android SDK 34
+  flutter_blue_plus: 1.35.5
+
 
   # Runtime permissions (Android 12+ BLE requires this)
   permission_handler: ^11.3.0
