@@ -1,14 +1,48 @@
-gradle-wrapper.jar
+# -------------------------
+# Flutter / Dart
+# -------------------------
+.dart_tool/
+.packages
+.pub-cache/
+build/
+flutter_export_environment.sh
+
+# -------------------------
+# Android
+# -------------------------
 /.gradle
+/local.properties
 /captures/
+/.cxx/
+GeneratedPluginRegistrant.java
+
+# Gradle wrapper binaries (optional to ignore)
+gradle-wrapper.jar
 /gradlew
 /gradlew.bat
-/local.properties
-GeneratedPluginRegistrant.java
-.cxx/
 
-# Remember to never publicly share your keystore.
-# See https://flutter.dev/to/reference-keystore
+# -------------------------
+# Keystore (never commit)
+# -------------------------
 key.properties
 **/*.keystore
 **/*.jks
+
+# -------------------------
+# VS Code
+# -------------------------
+# Ignore the entire folder by default
+.vscode/
+
+# Allow shared workspace files
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# Do NOT unignore settings.json (keeps your personal prefs private)
+# If you ever want shared settings, create settings.shared.json instead.
+
+# -------------------------
+# Misc
+# -------------------------
+*.iml
+*.lock
