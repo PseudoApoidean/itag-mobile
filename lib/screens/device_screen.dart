@@ -71,9 +71,12 @@ class _DeviceScreenState extends State<DeviceScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    d.name,
-                    style: Theme.of(context).textTheme.headlineSmall,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(d.name, style: Theme.of(context).textTheme.headlineSmall),
+                      _statusChip(),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -139,6 +142,18 @@ class _DeviceScreenState extends State<DeviceScreen> {
             ),
         ],
       ),
+    );
+  }
+
+  Widget _statusChip() {
+    final color = _connected ? Colors.green : Colors.red;
+    final text = _connected ? "Connected" : "Disconnected";
+
+    return Chip(
+      label: Text(text),
+      backgroundColor: color.withOpacity(0.15),
+      labelStyle: TextStyle(color: color, fontWeight: FontWeight.bold),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
     );
   }
 }
