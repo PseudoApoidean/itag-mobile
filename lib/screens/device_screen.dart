@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/itag_device.dart';
+import '../models/connection_state.dart';
 import '../services/ble_service.dart';
 
 class DeviceScreen extends StatefulWidget {
@@ -15,12 +16,25 @@ class _DeviceScreenState extends State<DeviceScreen> {
   bool _connecting = false;
   bool _connected = false;
 
+  @override
+  void initState() {
+    super.initState();
+
+    BleService.instance
+        .connectionStateFor(widget.device)
+        .listen((state) {
+      setState(() {
+        _connected = state == ItagConnectionState.connected;
+      });
+    });
+  }
+
+
   Future<void> _connect() async {
     setState(() => _connecting = true);
 
     try {
       await BleService.instance.connect(widget.device.device);
-      setState(() => _connected = true);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Connection failed: $e')),
@@ -32,7 +46,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
   Future<void> _disconnect() async {
     await BleService.instance.disconnect(widget.device.device);
-    setState(() => _connected = false);
   }
 
   @override
@@ -42,45 +55,89 @@ class _DeviceScreenState extends State<DeviceScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(d.name),
+        centerTitle: true,
       ),
-      body: Padding(
+      body: ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Device ID: ${d.id}', style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 8),
-            Text('RSSI: ${d.rssi}', style: const TextStyle(fontSize: 16)),
-            const SizedBox(height: 24),
-
-            // Connection button
-            Center(
-              child: ElevatedButton(
-                onPressed: _connecting
-                    ? null
-                    : _connected
-                        ? _disconnect
-                        : _connect,
-                child: _connecting
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(_connected ? 'Disconnect' : 'Connect'),
+        children: [
+          // Device Info Card
+          Card(
+            elevation: 2,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    d.name,
+                    style: Theme.of(context).textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "ID: ${d.id}",
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "RSSI: ${d.rssi}",
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
               ),
             ),
+          ),
 
-            const SizedBox(height: 32),
+          const SizedBox(height: 24),
 
-            // Placeholder for future iTag actions
-            if (_connected)
-              const Text(
-                'Connected! Actions will appear here soon.',
-                style: TextStyle(fontSize: 16),
+          // Connect / Disconnect Button
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
-          ],
-        ),
+              onPressed: _connecting
+                  ? null
+                  : _connected
+                      ? _disconnect
+                      : _connect,
+              child: _connecting
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(
+                      _connected ? "Disconnect" : "Connect",
+                      style: const TextStyle(fontSize: 18),
+                    ),
+            ),
+          ),
+
+          const SizedBox(height: 32),
+
+          // Placeholder for future actions
+          if (_connected)
+            Card(
+              elevation: 1,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  "Connected! iTag actions will appear here soon.",
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
