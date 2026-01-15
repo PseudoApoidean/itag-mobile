@@ -95,6 +95,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
                     "RSSI: ${d.rssi}",
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
+                  const SizedBox(width: 8), 
+                  _signalBars(d.rssi),
                 ],
               ),
             ),
@@ -170,4 +172,32 @@ class _DeviceScreenState extends State<DeviceScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 8),
     );
   }
+
+  Widget _signalBars(int rssi) {
+    int bars = rssi > -60 ? 3 
+             : rssi > -75 ? 2 
+             : 1;
+
+    final heights = [4.0, 10.0, 16.0];
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,   // <-- fixes the cone shape
+      children: List.generate(3, (i) {
+        final active = i < bars;
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Container(
+            width: 6,
+            height: heights[i],
+            decoration: BoxDecoration(
+              color: active ? Colors.green : Colors.grey.shade400,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
 }
