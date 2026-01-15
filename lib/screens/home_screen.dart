@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../services/ble_service.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,15 +21,26 @@ class _HomeScreenState extends State<HomeScreen> {
       _devices.clear();
     });
 
-    // TODO: call BleService.scan() and update _devices with results
-    await Future.delayed(const Duration(seconds: 2)); // placeholder
+    // Start real BLE scan
+    await BleService.instance.startScan();
+
+    // Listen for scan results
+    BleService.instance.scanResults.listen((results) {
+      setState(() {
+        _devices
+          ..clear()
+          ..addAll(results.map((r) => r.device.name.isNotEmpty
+              ? r.device.name
+              : r.device.id.id));
+      });
+    });
+
+    // Stop scanning after timeout
+    await Future.delayed(const Duration(seconds: 5));
+    await BleService.instance.stopScan();
 
     setState(() {
       _isScanning = false;
-      _devices.addAll([
-        'Example iTag #1',
-        'Example iTag #2',
-      ]);
     });
   }
 
