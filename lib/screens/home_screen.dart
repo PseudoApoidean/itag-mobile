@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../models/itag_device.dart';
 import '../screens/device_screen.dart';
 import '../services/ble/ble_service.dart';
+import '../debug/debug_config.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,6 +14,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _isScanning = false;
+  int _debugTapCount = 0;
+  Timer? _debugResetTimer;
 
   final List<ItagDevice> _devices = [];
 
@@ -21,20 +25,16 @@ class _HomeScreenState extends State<HomeScreen> {
       _devices.clear();
     });
 
-    // Start real BLE scan
     await BleService.instance.startScan();
 
-    // Listen for scan results
     BleService.instance.scanResults.listen((results) {
-    setState(() {
-      _devices
-        ..clear()
-        ..addAll(results);
+      setState(() {
+        _devices
+          ..clear()
+          ..addAll(results);
       });
     });
 
-
-    // Stop scanning after timeout
     await Future.delayed(const Duration(seconds: 5));
     await BleService.instance.stopScan();
 
@@ -52,16 +52,61 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+ void _handleDebugTap() { 
+  if (!DebugConfig.enabled) {
+    return;
+  }
+
+  _debugTapCount++;
+  
+  // Cancel previous reset timer and start a new one 
+  _debugResetTimer?.cancel(); 
+  _debugResetTimer = Timer(const Duration(seconds: 1), () {
+    _debugTapCount = 0; 
+  }); 
+  
+  if (_debugTapCount >= 3) { 
+    DebugConfig.showDebugTools = !DebugConfig.showDebugTools;
+    _debugTapCount = 0; 
+    _debugResetTimer?.cancel(); 
+    
+    ScaffoldMessenger.of(context).showSnackBar( 
+      SnackBar( 
+        content: Text( 
+            DebugConfig.showDebugTools 
+            ? "Debug tools enabled" 
+            : "Debug tools disabled", 
+            ), 
+            duration: const Duration(seconds: 1), 
+          ), 
+        ); 
+        
+        setState(() {}); 
+      } 
+    }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('iTag Controller'),
+        actions: [
+          // Invisible debug toggle hotspot
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _handleDebugTap,
+            child: const SizedBox(
+              width: 40,
+              height: 40,
+              child: Icon(Icons.warning, color: Colors.black),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
             child: SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -77,29 +122,31 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          // Debug button (safe to remove later) 
-          /* 
-          ElevatedButton( 
-            onPressed: () {
-              final fake = ItagDevice( 
-                id: "00:11:22:33:44:55", 
-                name: "Fake iTag", 
-                rssi: -60, 
-                device: BluetoothDevice.fromId("00:11:22:33:44:55"), 
-              ); 
-              
-              Navigator.push( 
-                context, 
-                MaterialPageRoute( 
-                  builder: (_) => DeviceScreen(device: fake), 
-                ), 
-              ); 
-            }, 
-            child: const Text("Open Fake Device (Debug)"), 
-          ), 
-          */
-          
+
+          // ------------------------------------------------------------
+          // Debug UI (only visible when debug mode is toggled on)
+          // ------------------------------------------------------------
+          if (DebugConfig.enabled && DebugConfig.showDebugTools)
+            Padding(
+              padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
+              child: ElevatedButton(
+                onPressed: () {
+                  final fake = BleService.instance.createDebugDevice();
+                  if (fake == null) return;
+
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => DeviceScreen(device: fake),
+                    ),
+                  );
+                },
+                child: const Text("Open Fake Device (Debug)"),
+              ),
+            ),
+            
           const Divider(height: 1),
+
           Expanded(
             child: _devices.isEmpty
                 ? const Center(
@@ -110,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   )
                 : ListView.separated(
                     itemCount: _devices.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final device = _devices[index];
                       return ListTile(
@@ -122,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     },
                   ),
-          )
+          ),
         ],
       ),
     );

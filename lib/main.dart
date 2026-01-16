@@ -1,7 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+
 import 'screens/home_screen.dart';
 
+import 'services/ble/ble_service.dart';
+import 'services/ble/flutter_blue_ble_service.dart';
+import 'services/ble/debug_ble_service.dart';
+
+
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  if (kDebugMode) {
+    BleService.instance = DebugBleService();
+  } else {
+    BleService.instance = FlutterBlueBleService.instance;
+  }
+
   runApp(const MyApp());
 }
 
