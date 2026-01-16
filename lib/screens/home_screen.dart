@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/itag_device.dart';
 import '../screens/device_screen.dart';
-import '../services/ble_service.dart';
-
-// Debug only
-// import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import '../services/ble/ble_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

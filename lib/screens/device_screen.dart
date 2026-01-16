@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/itag_device.dart';
 import '../models/connection_state.dart';
-import '../services/ble_service.dart';
+import '../services/ble/ble_service.dart';
 
 class DeviceScreen extends StatefulWidget {
   final ItagDevice device;
@@ -34,7 +34,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
     setState(() => _connecting = true);
 
     try {
-      await BleService.instance.connect(widget.device.device);
+      await BleService.instance.connect(widget.device);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Connection failed: $e')),
@@ -45,7 +45,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   Future<void> _disconnect() async {
-    await BleService.instance.disconnect(widget.device.device);
+    await BleService.instance.disconnect(widget.device);
   }
 
   @override
