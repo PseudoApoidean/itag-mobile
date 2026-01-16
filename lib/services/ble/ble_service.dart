@@ -14,6 +14,9 @@ abstract class BleService {
 
   Stream<ItagConnectionState> connectionStateFor(ItagDevice device);
 
+  // Actions
+  Future<void> beep(ItagDevice device);
+
   // Debug hook (real service returns null)
   ItagDevice? createDebugDevice() => null;
 }

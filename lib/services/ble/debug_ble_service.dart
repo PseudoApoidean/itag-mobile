@@ -1,6 +1,9 @@
 import 'dart:async';
-import '../../models/itag_device.dart';
+import 'dart:developer' as developer;
+
 import '../../models/connection_state.dart';
+import '../../models/itag_capabilities.dart';
+import '../../models/itag_device.dart';
 import 'ble_service.dart';
 
 class DebugBleService implements BleService {
@@ -15,8 +18,7 @@ class DebugBleService implements BleService {
 
   @override
   Future<void> startScan({Duration timeout = const Duration(seconds: 5)}) async {
-    // Option B: Do NOT emit fake devices automatically.
-    // Scanning produces no results unless the UI manually adds one.
+    // No automatic fake devices unless UI adds them manually.
   }
 
   @override
@@ -26,7 +28,6 @@ class DebugBleService implements BleService {
 
   @override
   Future<void> connect(ItagDevice device) async {
-    // Simulate a short connection delay.
     await Future.delayed(const Duration(milliseconds: 300));
     _connectionController.add(ItagConnectionState.connected);
   }
@@ -43,12 +44,26 @@ class DebugBleService implements BleService {
   }
 
   @override
+  Future<void> beep(ItagDevice device) async {
+    if (!device.capabilities.canBeep) {
+      throw UnsupportedError("Debug device does not support beeping");
+    }
+
+    // Simulate a short delay and log the action
+    await Future.delayed(const Duration(milliseconds: 150));
+    print("Beep");
+  }
+
+  @override
   ItagDevice createDebugDevice() {
     return ItagDevice(
       id: "debug-001",
       name: "Debug iTag",
       rssi: -55,
-      backendDevice: null, // No plugin device in debug mode
+      backendDevice: null,
+      capabilities: ItagCapabilities(
+        canBeep: true,
+      ),
     );
   }
 }

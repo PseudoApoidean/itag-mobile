@@ -1,6 +1,8 @@
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
-import '../../models/itag_device.dart';
+
 import '../../models/connection_state.dart';
+import '../../models/itag_capabilities.dart';
+import '../../models/itag_device.dart';
 import 'ble_service.dart';
 
 class FlutterBlueBleService implements BleService {
@@ -16,8 +18,11 @@ class FlutterBlueBleService implements BleService {
           ? device.platformName
           : device.remoteId.str,
       rssi: result.rssi,
-      backendDevice: device, 
-    );  
+      backendDevice: device,
+      capabilities: ItagCapabilities(
+        canBeep: true,
+      ),
+    );
   }
 
   @override
@@ -59,5 +64,33 @@ class FlutterBlueBleService implements BleService {
   }
 
   @override
-  ItagDevice? createDebugDevice() => null; // real service never creates fake devices
+  Future<void> beep(ItagDevice device) async {
+    final backend = device.backendDevice as BluetoothDevice;
+
+    await backend.connect(autoConnect: false).catchError((_) {});
+
+    final services = await backend.discoverServices();
+
+    BluetoothCharacteristic? alertChar;
+
+    for (var service in services) {
+      if (service.uuid.toString().toLowerCase().contains("ffe0")) {
+        for (var c in service.characteristics) {
+          if (c.uuid.toString().toLowerCase().contains("ffe1")) {
+            alertChar = c;
+            break;
+          }
+        }
+      }
+    }
+
+    if (alertChar == null) {
+      throw Exception("Alert characteristic (FFE1) not found");
+    }
+
+    await alertChar.write([0x01], withoutResponse: true);
+  }
+
+  @override
+  ItagDevice? createDebugDevice() => null;
 }
