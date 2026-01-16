@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../models/itag_device.dart';
 import '../models/connection_state.dart';
 import '../services/ble/ble_service.dart';
+import '../services/itag_actions.dart';
+import '../services/itag/itag_device_controller.dart';
+import '../widgets/itag_actions_bar.dart';
 
 class DeviceScreen extends StatefulWidget {
   final ItagDevice device;
@@ -16,9 +19,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
   bool _connecting = false;
   bool _connected = false;
 
+  ItagDevice get device => widget.device;
+  late final ItagDeviceController controller;
+
   @override
   void initState() {
     super.initState();
+
+    controller = ItagDeviceController(BleService.instance, device);
 
     BleService.instance
         .connectionStateFor(widget.device)
@@ -134,8 +142,9 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
           const SizedBox(height: 32),
 
-          // Placeholder for future actions
-          if (_connected)
+          const SizedBox(height: 32),
+
+          if (_connected) ...[
             Padding(
               padding: const EdgeInsets.only(top: 24, bottom: 8),
               child: Text(
@@ -143,6 +152,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
+
             Card(
               elevation: 1,
               shape: RoundedRectangleBorder(
@@ -150,12 +160,13 @@ class _DeviceScreenState extends State<DeviceScreen> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(
-                  "Connected! iTag actions will appear here soon.",
-                  style: Theme.of(context).textTheme.bodyLarge,
+                child: ItagActionsBar(
+                  actions: actionsFor(device),
+                  controller: controller,
                 ),
               ),
             ),
+          ],
         ],
       ),
     );
