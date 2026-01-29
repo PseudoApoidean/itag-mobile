@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('iTag Controller'),
+        title: const Text('iTag mobile'),
         actions: [
           // Invisible debug toggle hotspot
           GestureDetector(
