@@ -36,7 +36,7 @@ class FlutterBlueBleService implements BleService {
     _devices[itag.id] = itag;
     return itag;
   }
-  
+
   @override
   Stream<List<ItagDevice>> get scanResults =>
       FlutterBluePlus.scanResults.map(
@@ -152,6 +152,48 @@ class FlutterBlueBleService implements BleService {
     } catch (_) {
       await alertChar.write(ItagGatt.cmdAlertOnAlt, withoutResponse: true);
     }
+  }
+
+  @override
+  Future<int> readBattery(ItagDevice device) async {
+    final backend = device.backendDevice as BluetoothDevice;
+    final services = await backend.discoverServices();
+
+    BluetoothCharacteristic? batteryChar;
+
+    // Prefer explicit Battery Service match
+    for (final s in services) {
+      if (s.uuid.toString().toLowerCase() == ItagGatt.serviceBattery.toString().toLowerCase()) {
+        for (final c in s.characteristics) {
+          if (ItagGatt.isBatteryCharacteristic(c.uuid)) {
+            batteryChar = c;
+            break;
+          }
+        }
+        if (batteryChar != null) break;
+      }
+    }
+
+    // Fallback: scan all characteristics for battery characteristic
+    if (batteryChar == null) {
+      for (final s in services) {
+        for (final c in s.characteristics) {
+          if (ItagGatt.isBatteryCharacteristic(c.uuid)) {
+            batteryChar = c;
+            break;
+          }
+        }
+        if (batteryChar != null) break;
+      }
+    }
+
+    if (batteryChar == null) {
+      throw StateError('Battery characteristic not found on device ${device.id}');
+    }
+
+    final value = await batteryChar.read();
+    if (value.isEmpty) return 0;
+    return value.first.clamp(0, 100);
   }
 
 
