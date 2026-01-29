@@ -6,28 +6,37 @@ import '../../data/gatt/sig_gatt.dart';
 import '../../models/connection_state.dart';
 import '../../models/itag_capabilities.dart';
 import '../../models/itag_device.dart';
+import '../itag/itag_capability_detector.dart';
 import 'ble_service.dart';
 
 class FlutterBlueBleService implements BleService {
   FlutterBlueBleService._();
   static final FlutterBlueBleService instance = FlutterBlueBleService._();
 
+  // Registry of devices (id -> ItagDevice)
+  final Map<String, ItagDevice> _devices = {};
+
+  // Cache of detected capabilities (id -> ItagCapabilities)
+  final Map<String, ItagCapabilities> _capabilitiesCache = {};
+
+  // Optional: cache discovered services per device to avoid repeated discovery
+  final Map<String, List<BluetoothService>> _servicesCache = {};
+
   ItagDevice _fromScanResult(ScanResult result) {
     final device = result.device;
 
-    return ItagDevice(
+    final itag = ItagDevice(
       id: device.remoteId.str,
-      name: device.platformName.isNotEmpty
-          ? device.platformName
-          : device.remoteId.str,
+      name: device.platformName.isNotEmpty ? device.platformName : device.remoteId.str,
       rssi: result.rssi,
       backendDevice: device,
-      capabilities: ItagCapabilities(
-        canBeep: true,
-      ),
+      capabilities: const ItagCapabilities.empty(),
     );
-  }
 
+    _devices[itag.id] = itag;
+    return itag;
+  }
+  
   @override
   Stream<List<ItagDevice>> get scanResults =>
       FlutterBluePlus.scanResults.map(
@@ -43,15 +52,60 @@ class FlutterBlueBleService implements BleService {
   Future<void> stopScan() => FlutterBluePlus.stopScan();
 
   @override
-  Future<void> connect(ItagDevice device) {
+  ItagDevice getDevice(String id) => _devices[id]!;
+
+  @override
+  Future<void> connect(ItagDevice device) async {
     final backend = device.backendDevice as BluetoothDevice;
-    return backend.connect(autoConnect: false);
+
+    try {
+      await backend.connect(autoConnect: false);
+    } catch (_) {}
+
+    // Discover services (cache them)
+    final services = await backend.discoverServices();
+    _servicesCache[device.id] = services;
+
+    // Detect capabilities from services (use your detector)
+    final caps = ItagCapabilityDetector.fromServices(services);
+
+    // Cache capabilities
+    _capabilitiesCache[device.id] = caps;
+
+    // Update stored device with detected capabilities
+    final updated = ItagDevice(
+      id: device.id,
+      name: device.name,
+      rssi: device.rssi,
+      backendDevice: device.backendDevice,
+      capabilities: caps,
+    );
+
+    _devices[device.id] = updated;
   }
 
   @override
-  Future<void> disconnect(ItagDevice device) {
+  Future<void> disconnect(ItagDevice device) async {
     final backend = device.backendDevice as BluetoothDevice;
-    return backend.disconnect();
+    try {
+      await backend.disconnect();
+    } catch (_) {}
+
+    // Invalidate caches for this device
+    _capabilitiesCache.remove(device.id);
+    _servicesCache.remove(device.id);
+
+    // Update stored device to reflect no capabilities
+    final existing = _devices[device.id];
+    if (existing != null) {
+      _devices[device.id] = ItagDevice(
+        id: existing.id,
+        name: existing.name,
+        rssi: existing.rssi,
+        backendDevice: existing.backendDevice,
+        capabilities: const ItagCapabilities.empty(),
+      );
+    }
   }
 
   @override
