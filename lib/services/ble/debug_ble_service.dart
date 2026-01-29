@@ -104,24 +104,38 @@ class DebugBleService implements BleService {
 
   @override
   Future<void> beep(ItagDevice device) async {
-    if (!device.capabilities.canBeep) {
+    final stored = _devices[device.id];
+    if (stored == null) {
+      throw StateError('Device not found');
+    }
+
+    if (!stored.capabilities.canBeep) {
       throw UnsupportedError("Debug device does not support beeping");
     }
 
     // Simulate a short delay and log the action
     await Future.delayed(const Duration(milliseconds: 150));
-    print("Beep");
+    // In debug mode we just print; real implementation would write to GATT
+    print("DebugBleService: Beep requested for device ${device.id}");
+  }
+
+  @override
+  Future<int> readBattery(ItagDevice device) async {
+    // Simulate a short read delay and return a fake battery percentage.
+    await Future.delayed(const Duration(milliseconds: 150));
+    return 87; // debug/fake battery percent
   }
 
   @override
   ItagDevice createDebugDevice() {
-    return ItagDevice(
+    final dev = ItagDevice(
       id: "debug-001",
       name: "Debug iTag",
       rssi: -55,
       backendDevice: null,
-      capabilities: ItagCapabilities(
+      capabilities: const ItagCapabilities(
         canBeep: true,
+        canReadBattery: true,
       ),
     );
 
