@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer' as developer;
 
 import '../../models/connection_state.dart';
 import '../../models/itag_capabilities.dart';
