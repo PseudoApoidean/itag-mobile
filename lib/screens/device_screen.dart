@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../models/itag_device.dart';
 import '../models/connection_state.dart';
@@ -19,30 +21,73 @@ class _DeviceScreenState extends State<DeviceScreen> {
   bool _connecting = false;
   bool _connected = false;
 
-  ItagDevice get device => widget.device;
+  late ItagDevice device; // local, mutable reference to the current device
   late final ItagDeviceController controller;
+  late final Stream<ItagConnectionState> _connectionStream;
+  StreamSubscription<ItagConnectionState>? _connectionSub;
 
   @override
   void initState() {
     super.initState();
 
+    // Initialize the local device first
+    device = widget.device;
+
+    // Create a thin controller that wraps the BleService and the device
     controller = ItagDeviceController(BleService.instance, device);
 
-    BleService.instance
-        .connectionStateFor(widget.device)
-        .listen((state) {
+    // Subscribe to connection state for this device id
+    _connectionStream = BleService.instance.connectionStateFor(device);
+    _connectionSub = _connectionStream.listen((state) {
       setState(() {
         _connected = state == ItagConnectionState.connected;
       });
+
+      // When we become connected, refresh the local device from the BLE service
+      // so we pick up detected capabilities.
+      if (state == ItagConnectionState.connected) {
+        try {
+          final updated = BleService.instance.getDevice(device.id);
+          print('caps: ${updated.capabilities}');
+          print('canReadBattery: ${updated.capabilities.canReadBattery}');
+
+          setState(() => device = updated);
+          controller.device = updated;
+        } catch (_) {
+          // getDevice may throw for some debug implementations; fall back to controller.device
+          setState(() => device = controller.device);
+        }
+      }
+
+      // When disconnected, you may want to reflect that in the UI as well.
+      if (state == ItagConnectionState.disconnected) {
+        // Optionally refresh device from registry or keep last known state.
+      }
     });
   }
 
+  @override
+  void dispose() {
+    _connectionSub?.cancel();
+    super.dispose();
+  }
 
   Future<void> _connect() async {
     setState(() => _connecting = true);
 
     try {
-      await BleService.instance.connect(widget.device);
+      // Use the controller to connect; controller.init() calls ble.connect and updates controller.device
+      await controller.init();
+
+      // After init, controller.device should be updated with detected capabilities.
+      try {
+        final updated = BleService.instance.getDevice(device.id);
+        setState(() => device = updated);
+        controller.device = updated;
+      } catch (_) {
+        // If getDevice isn't available or throws, fall back to controller.device
+        setState(() => device = controller.device);
+      }
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Connection failed: $e')),
@@ -53,12 +98,25 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   Future<void> _disconnect() async {
-    await BleService.instance.disconnect(widget.device);
+    setState(() => _connecting = true);
+    try {
+      await BleService.instance.disconnect(device);
+      // Optionally refresh device state after disconnect
+      try {
+        final updated = BleService.instance.getDevice(device.id);
+        setState(() => device = updated);
+        controller.device = updated;
+      } catch (_) {
+        // ignore
+      }
+    } finally {
+      setState(() => _connecting = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final d = widget.device;
+    final d = device;
 
     return Scaffold(
       appBar: AppBar(
@@ -103,7 +161,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
                     "RSSI: ${d.rssi}",
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
-                  const SizedBox(width: 8), 
+                  const SizedBox(width: 8),
                   _signalBars(d.rssi),
                 ],
               ),
@@ -142,8 +200,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
           const SizedBox(height: 32),
 
-          const SizedBox(height: 32),
-
           if (_connected) ...[
             Padding(
               padding: const EdgeInsets.only(top: 24, bottom: 8),
@@ -160,9 +216,10 @@ class _DeviceScreenState extends State<DeviceScreen> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16),
+                // Pass the current device (with updated capabilities) to the actions bar
+                // inside DeviceScreen.build where you render the actions card
                 child: ItagActionsBar(
-                  actions: actionsFor(device),
-                  controller: controller,
+                  actions: actionsForDevice(device, controller, context),
                 ),
               ),
             ),
@@ -185,14 +242,14 @@ class _DeviceScreenState extends State<DeviceScreen> {
   }
 
   Widget _signalBars(int rssi) {
-    int bars = rssi > -60 ? 3 
-             : rssi > -75 ? 2 
+    int bars = rssi > -60 ? 3
+             : rssi > -75 ? 2
              : 1;
 
     final heights = [4.0, 10.0, 16.0];
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,   // <-- fixes the cone shape
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: List.generate(3, (i) {
         final active = i < bars;
 
@@ -210,5 +267,4 @@ class _DeviceScreenState extends State<DeviceScreen> {
       }),
     );
   }
-
 }
