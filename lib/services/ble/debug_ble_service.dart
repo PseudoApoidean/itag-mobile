@@ -8,25 +8,57 @@ import 'ble_service.dart';
 class DebugBleService implements BleService {
   DebugBleService();
 
+  // In-memory registry to mirror the real implementation
+  final Map<String, ItagDevice> _devices = {};
+
+  // Single stream that emits the current list of discovered devices
   final _scanController = StreamController<List<ItagDevice>>.broadcast();
-  final _connectionController =
-      StreamController<ItagConnectionState>.broadcast();
+
+  // Per-device connection state controllers so callers can subscribe per device
+  final Map<String, StreamController<ItagConnectionState>> _connectionControllers =
+      {};
 
   @override
   Stream<List<ItagDevice>> get scanResults => _scanController.stream;
 
   @override
   Future<void> startScan({Duration timeout = const Duration(seconds: 5)}) async {
-    // No automatic fake devices unless UI adds them manually.
+    // Simulate a short scan that discovers a single debug device.
+    // This mirrors the real service which would populate an internal registry.
+    final dev = createDebugDevice();
+    _devices[dev.id] = dev;
+
+    // Ensure a connection controller exists for this device
+    _connectionControllers.putIfAbsent(dev.id, () => StreamController<ItagConnectionState>.broadcast());
+
+    // Emit the current list of devices
+    _scanController.add(_devices.values.toList());
+
+    // Optionally auto-stop after timeout to mimic real scanning behavior
+    if (timeout > Duration.zero) {
+      Future.delayed(timeout, () {
+        // no-op for now; stopScan is a no-op in debug mode
+      });
+    }
   }
 
   @override
   Future<void> stopScan() async {
-    // Nothing to do in debug mode.
+    // Nothing to do in debug mode; keep discovered devices in registry
+  }
+
+  @override
+  ItagDevice getDevice(String id) {
+    final dev = _devices[id];
+    if (dev == null) {
+      throw StateError('Device with id $id not found in DebugBleService');
+    }
+    return dev;
   }
 
   @override
   Future<void> connect(ItagDevice device) async {
+    // Simulate connection delay
     await Future.delayed(const Duration(milliseconds: 300));
     _connectionController.add(ItagConnectionState.connected);
   }
@@ -64,5 +96,13 @@ class DebugBleService implements BleService {
         canBeep: true,
       ),
     );
+
+    // Store in registry so getDevice and other methods behave like the real service
+    _devices[dev.id] = dev;
+
+    // Ensure a connection controller exists
+    _connectionControllers.putIfAbsent(dev.id, () => StreamController<ItagConnectionState>.broadcast());
+
+    return dev;
   }
 }
