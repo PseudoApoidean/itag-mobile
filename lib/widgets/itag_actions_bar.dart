@@ -1,62 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:itag_mobile/services/itag/itag_device_controller.dart';
-import 'package:itag_mobile/services/itag_actions.dart';
+import '../models/itag_action.dart';
 
 class ItagActionsBar extends StatelessWidget {
   final List<ItagAction> actions;
-  final ItagDeviceController controller;
 
-  const ItagActionsBar({
-    super.key,
-    required this.actions,
-    required this.controller,
-  });
+  const ItagActionsBar({required this.actions, Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     if (actions.isEmpty) {
-      return Text(
-        "No actions available for this device.",
-        style: Theme.of(context).textTheme.bodyMedium,
-      );
+      return const SizedBox.shrink();
     }
 
     return Wrap(
-      spacing: 16,
+      spacing: 12,
       runSpacing: 12,
-      children: actions.map((action) {
-        if (action is BeepAction) {
-          return _ActionButton(
-            icon: Icons.volume_up,
-            label: "Beep",
-            onPressed: () => action.execute(controller),
-          );
-        }
-
-        // Future actions go here
-        return const SizedBox.shrink();
+      children: actions.map((a) {
+        return ElevatedButton.icon(
+          onPressed: () => a.onPressed(),
+          icon: Icon(a.icon),
+          label: Text(a.label),
+          style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16)),
+        );
       }).toList(),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final VoidCallback onPressed;
-
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return FilledButton.tonalIcon(
-      onPressed: onPressed,
-      icon: Icon(icon),
-      label: Text(label),
     );
   }
 }
