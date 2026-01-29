@@ -60,18 +60,46 @@ class DebugBleService implements BleService {
   Future<void> connect(ItagDevice device) async {
     // Simulate connection delay
     await Future.delayed(const Duration(milliseconds: 300));
-    _connectionController.add(ItagConnectionState.connected);
+
+    // Simulate capability detection and update the stored device
+    final caps = ItagCapabilities(
+      canBeep: device.capabilities.canBeep,
+      canReadBattery: device.capabilities.canReadBattery,
+    );
+
+    final updated = ItagDevice(
+      id: device.id,
+      name: device.name,
+      rssi: device.rssi,
+      backendDevice: device.backendDevice,
+      capabilities: caps,
+    );
+
+    _devices[device.id] = updated;
+
+    // Ensure a controller exists and emit connected state
+    final controller = _connectionControllers.putIfAbsent(
+      device.id,
+      () => StreamController<ItagConnectionState>.broadcast(),
+    );
+    controller.add(ItagConnectionState.connected);
   }
 
   @override
   Future<void> disconnect(ItagDevice device) async {
     await Future.delayed(const Duration(milliseconds: 200));
-    _connectionController.add(ItagConnectionState.disconnected);
+    final controller = _connectionControllers.putIfAbsent(
+      device.id,
+      () => StreamController<ItagConnectionState>.broadcast(),
+    );
+    controller.add(ItagConnectionState.disconnected);
   }
 
   @override
   Stream<ItagConnectionState> connectionStateFor(ItagDevice device) {
-    return _connectionController.stream;
+    return _connectionControllers
+        .putIfAbsent(device.id, () => StreamController<ItagConnectionState>.broadcast())
+        .stream;
   }
 
   @override
