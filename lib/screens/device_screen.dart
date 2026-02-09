@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import '../models/itag_device.dart';
@@ -48,8 +49,8 @@ class _DeviceScreenState extends State<DeviceScreen> {
       if (state == ItagConnectionState.connected) {
         try {
           final updated = BleService.instance.getDevice(device.id);
-          print('caps: ${updated.capabilities}');
-          print('canReadBattery: ${updated.capabilities.canReadBattery}');
+          log('caps: ${updated.capabilities}');
+          log('canReadBattery: ${updated.capabilities.canReadBattery}');
 
           setState(() => device = updated);
           controller.device = updated;
@@ -235,7 +236,7 @@ class _DeviceScreenState extends State<DeviceScreen> {
 
     return Chip(
       label: Text(text),
-      backgroundColor: color.withOpacity(0.15),
+      backgroundColor: color.withValues(alpha: 0.15),
       labelStyle: TextStyle(color: color, fontWeight: FontWeight.bold),
       padding: const EdgeInsets.symmetric(horizontal: 8),
     );

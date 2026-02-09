@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import '../../models/connection_state.dart';
 import '../../models/itag_capabilities.dart';
@@ -116,7 +117,7 @@ class DebugBleService implements BleService {
     // Simulate a short delay and log the action
     await Future.delayed(const Duration(milliseconds: 150));
     // In debug mode we just print; real implementation would write to GATT
-    print("DebugBleService: Beep requested for device ${device.id}");
+    log("DebugBleService: Beep requested for device ${device.id}");
   }
 
   @override

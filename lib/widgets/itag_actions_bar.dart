@@ -4,7 +4,7 @@ import '../models/itag_action.dart';
 class ItagActionsBar extends StatelessWidget {
   final List<ItagAction> actions;
 
-  const ItagActionsBar({required this.actions, Key? key}) : super(key: key);
+  const ItagActionsBar({required this.actions, super.key});
 
   @override
   Widget build(BuildContext context) {
