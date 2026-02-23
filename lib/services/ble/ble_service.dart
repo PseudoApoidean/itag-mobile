@@ -21,6 +21,7 @@ abstract class BleService {
   Future<void> beep(ItagDevice device);
   Future<int> readBattery(ItagDevice device);
 
-  // Debug hook (real service returns null)
+  // Debug hooks (real service returns null)
   ItagDevice? createDebugDevice() => null;
+  void clearDebugDevices() {}
 }

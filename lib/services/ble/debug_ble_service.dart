@@ -166,4 +166,10 @@ class DebugBleService implements BleService {
 
     return dev;
   }
+  
+  @override
+  void clearDebugDevices() {
+    _devices.clear();
+    _scanController.add([]);
+  }
 }

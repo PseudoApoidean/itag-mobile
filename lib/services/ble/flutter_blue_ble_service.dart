@@ -9,7 +9,7 @@ import '../../models/itag_device.dart';
 import '../itag/itag_capability_detector.dart';
 import 'ble_service.dart';
 
-class FlutterBlueBleService implements BleService {
+class FlutterBlueBleService extends BleService {
   FlutterBlueBleService._();
   static final FlutterBlueBleService instance = FlutterBlueBleService._();
 
@@ -195,8 +195,4 @@ class FlutterBlueBleService implements BleService {
     if (value.isEmpty) return 0;
     return value.first.clamp(0, 100);
   }
-
-
-  @override
-  ItagDevice? createDebugDevice() => null;
 }
