@@ -132,23 +132,32 @@ class _HomeScreenState extends State<HomeScreen> {
           if (DebugConfig.enabled && DebugConfig.showDebugTools)
             Padding(
               padding: const EdgeInsets.only(left: 16, right: 16, bottom: 8),
-              child: ElevatedButton(
-                onPressed: () {
-                  final fake = BleService.instance.createDebugDevice();
-                  if (fake == null) return;
-
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => DeviceScreen(device: fake),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        final fake = BleService.instance.createDebugDevice();
+                        if (fake == null) return;
+                      },
+                      child: const Text("Generate debug device"),
                     ),
-                  );
-                },
-                child: const Text("Open Fake Device (Debug)"),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        BleService.instance.clearDebugDevices();
+                      },
+                      child: const Text("Clear devices"),
+                    ),
+                  ),
+                ],
               ),
             ),
-            
+
           const Divider(height: 1),
+
 
           Expanded(
             child: _devices.isEmpty
