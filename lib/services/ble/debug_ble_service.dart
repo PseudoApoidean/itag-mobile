@@ -164,6 +164,9 @@ class DebugBleService implements BleService {
       () => StreamController<ItagConnectionState>.broadcast(),
     );
 
+    // Emit the updated list so the UI sees the new device immediately 
+    _scanController.add(_devices.values.toList());
+    
     return dev;
   }
   

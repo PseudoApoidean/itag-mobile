@@ -19,13 +19,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final List<ItagDevice> _devices = [];
 
-  Future<void> _onScanPressed() async {
-    setState(() {
-      _isScanning = true;
-      _devices.clear();
-    });
-
-    await BleService.instance.startScan();
+  @override
+  void initState() {
+    super.initState();
 
     BleService.instance.scanResults.listen((results) {
       setState(() {
@@ -34,7 +30,14 @@ class _HomeScreenState extends State<HomeScreen> {
           ..addAll(results);
       });
     });
+  }
 
+  Future<void> _onScanPressed() async {
+    setState(() {
+      _isScanning = true;
+    });
+
+    await BleService.instance.startScan();
     await Future.delayed(const Duration(seconds: 5));
     await BleService.instance.stopScan();
 
