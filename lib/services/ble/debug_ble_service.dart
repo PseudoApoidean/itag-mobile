@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:developer';
+import 'dart:math' as math;
 
 import '../../models/connection_state.dart';
 import '../../models/itag_capabilities.dart';
@@ -23,14 +24,23 @@ class DebugBleService implements BleService {
   Stream<List<ItagDevice>> get scanResults => _scanController.stream;
 
   @override
-  Future<void> startScan({Duration timeout = const Duration(seconds: 5)}) async {
+  Future<void> startScan({Duration timeout = const Duration(seconds: 1)}) async {
+    // Clear previous scan results to mimic a fresh BLE scan 
+    _devices.clear(); 
+    
+    // Emit empty list immediately so listeners know a new scan started 
+    _scanController.add([]);
+
     // Simulate a short scan that discovers a single debug device.
     // This mirrors the real service which would populate an internal registry.
     final dev = createDebugDevice();
     _devices[dev.id] = dev;
 
     // Ensure a connection controller exists for this device
-    _connectionControllers.putIfAbsent(dev.id, () => StreamController<ItagConnectionState>.broadcast());
+    _connectionControllers.putIfAbsent(
+      dev.id,
+      () => StreamController<ItagConnectionState>.broadcast()
+    );
 
     // Emit the current list of devices
     _scanController.add(_devices.values.toList());
@@ -127,12 +137,17 @@ class DebugBleService implements BleService {
     return 87; // debug/fake battery percent
   }
 
+  int _debugCounter = 0; // Add this field to your class
+
   @override
   ItagDevice createDebugDevice() {
+    // Increment counter and format as a 3‑digit ID
+    final id = 'debug-${(_debugCounter++).toString().padLeft(3, '0')}';
+
     final dev = ItagDevice(
-      id: "debug-001",
-      name: "Debug iTag",
-      rssi: -55,
+      id: id,
+      name: 'Debug iTag $id',
+      rssi: (-40 - math.Random().nextInt(40)).toInt(),
       backendDevice: null,
       capabilities: const ItagCapabilities(
         canBeep: true,
@@ -144,7 +159,10 @@ class DebugBleService implements BleService {
     _devices[dev.id] = dev;
 
     // Ensure a connection controller exists
-    _connectionControllers.putIfAbsent(dev.id, () => StreamController<ItagConnectionState>.broadcast());
+    _connectionControllers.putIfAbsent(
+      dev.id,
+      () => StreamController<ItagConnectionState>.broadcast(),
+    );
 
     return dev;
   }
