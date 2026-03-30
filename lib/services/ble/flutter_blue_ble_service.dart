@@ -113,12 +113,15 @@ class FlutterBlueBleService extends BleService {
     final backend = device.backendDevice as BluetoothDevice;
 
     return backend.connectionState.map((state) {
-      final isConnected = state.toString().contains('connected');
-      return isConnected
-          ? ItagConnectionState.connected
-          : ItagConnectionState.disconnected;
+      switch (state) {
+        case BluetoothConnectionState.connected:
+          return ItagConnectionState.connected;
+        default:
+          return ItagConnectionState.disconnected;
+      }
     });
   }
+
 
   @override
   Future<void> beep(ItagDevice device) async {
