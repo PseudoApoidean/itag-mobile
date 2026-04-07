@@ -89,7 +89,10 @@ class FlutterBlueBleService implements BleService {
       name: 'BLE',
     );
 
-    return FlutterBluePlus.startScan(timeout: timeout);
+    return FlutterBluePlus.startScan(
+      timeout: timeout,
+      androidUsesFineLocation: true,
+      androidScanMode: AndroidScanMode.lowLatency);
   }
 
   @override
