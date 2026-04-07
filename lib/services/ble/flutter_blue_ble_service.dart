@@ -1,4 +1,5 @@
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
+import 'dart:developer' as dev;
 
 import '../../data/gatt/itag_gatt.dart';
 import '../../data/gatt/sig_gatt.dart';
@@ -35,21 +36,71 @@ class FlutterBlueBleService extends BleService {
 
     _devices[itag.id] = itag;
     return itag;
-  }
+  }  
 
   @override
   Stream<List<ItagDevice>> get scanResults =>
-      FlutterBluePlus.scanResults.map(
-        (results) => results.map(_fromScanResult).toList(),
+    FlutterBluePlus.scanResults.map(
+      (results) {
+      dev.log(
+        'Raw scan results: ${results.length}',
+        name: 'SCAN',
       );
+
+      for (final r in results) {
+        dev.log(
+          'Raw device: ${r.device.remoteId} | RSSI: ${r.rssi}',
+          name: 'SCAN',
+        );
+      }
+
+      final mapped = results.map((r) {
+        try {
+          final device = _fromScanResult(r);
+          dev.log(
+            'Mapped device: ${device.id}',
+            name: 'SCAN',
+          );
+          return device;
+        } catch (e, st) {
+          dev.log(
+            'Failed to map ScanResult: $e',
+            name: 'SCAN',
+            error: e,
+            stackTrace: st,
+          );
+          return null;
+        }
+      }).where((d) => d != null).toList();
+
+      dev.log(
+        'Final mapped list count: ${mapped.length}',
+        name: 'SCAN',
+      );
+
+      return mapped.cast<ItagDevice>();
+    }
+  );
 
   @override
   Future<void> startScan({Duration timeout = const Duration(seconds: 5)}) {
+    dev.log(
+      'startScan(timeout: $timeout)',
+      name: 'BLE',
+    );
+
     return FlutterBluePlus.startScan(timeout: timeout);
   }
 
   @override
-  Future<void> stopScan() => FlutterBluePlus.stopScan();
+  Future<void> stopScan() {
+    dev.log(
+      'stopScan() called',
+      name: 'BLE',
+    );
+
+    return FlutterBluePlus.stopScan();
+  }
 
   @override
   ItagDevice getDevice(String id) => _devices[id]!;

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as dev;
 import 'package:flutter/material.dart';
 import '../models/itag_device.dart';
 import '../screens/device_screen.dart';
@@ -33,17 +34,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _onScanPressed() async {
-    setState(() {
-      _isScanning = true;
-    });
+
+    setState(() => _isScanning = true);
 
     await BleService.instance.startScan();
     await Future.delayed(const Duration(seconds: 5));
     await BleService.instance.stopScan();
 
-    setState(() {
-      _isScanning = false;
-    });
+    setState(() => _isScanning = false);
   }
 
   void _onDeviceTap(ItagDevice device) {
